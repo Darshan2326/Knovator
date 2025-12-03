@@ -30,12 +30,34 @@ class ProfileListModel {
   }
 
   factory ProfileListModel.fromJson(Map<String, dynamic> json) {
+    // Support both API payloads and locally cached payloads
+    int timerDur = json.containsKey('timerDuration')
+        ? json['timerDuration'] as int
+        : _getRandomTimerDuration();
+
+    int remaining = json.containsKey('remainingTime')
+        ? (json['remainingTime'] as int)
+        : timerDur;
+
     return ProfileListModel(
-      userId: json["userId"],
-      id: json["id"],
-      title: json["title"],
-      body: json["body"],
-      isRead: false,
-    );
+      userId: json["userId"] ?? 0,
+      id: json["id"] ?? 0,
+      title: json["title"] ?? '',
+      body: json["body"] ?? '',
+      isRead: json["isRead"] ?? false,
+      timerDuration: timerDur,
+    )..remainingTime.value = remaining;
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'userId': userId,
+      'id': id,
+      'title': title,
+      'body': body,
+      'isRead': isRead,
+      'timerDuration': timerDuration,
+      'remainingTime': remainingTime.value,
+    };
   }
 }

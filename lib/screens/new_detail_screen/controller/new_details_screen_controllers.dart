@@ -14,26 +14,44 @@ class NewDetailsScreenControllers extends GetxController {
   // NewDetailsScreenControllers(int id);
 
   // static String GetPostList = Apis.GetPostList;
-  // GET ALL
   Future<void> fetchProfile(int id) async {
     try {
       isLoading(true);
-      var res = await http.get(
-        Uri.parse("${ApiConstants.NewDetailsPost}${id}"),
-      );
-      debugPrint("URL >>>>>>> ${ApiConstants.NewDetailsPost}${id}");
+
+      var res = await http.get(Uri.parse("${ApiConstants.NewDetailsPost}$id"));
+
+      debugPrint("URL >>>>>>> ${ApiConstants.NewDetailsPost}$id");
       debugPrint("Status Code: ${res.statusCode}");
       debugPrint("Response Body: ${res.body}");
 
-      if (res.statusCode == 200) {
-        Map<String, dynamic> data = jsonDecode(res.body);
-        items.value = [ProfileListModel.fromJson(data)];
-        debugPrint("Items loaded: ${items.length}");
-      } else {
-        debugPrint("Error: Status code ${res.statusCode}");
+      switch (res.statusCode) {
+        case 200:
+          Map<String, dynamic> data = jsonDecode(res.body);
+          items.value = [ProfileListModel.fromJson(data)];
+          debugPrint("Items loaded: ${items.length}");
+          break;
+
+        case 404:
+          debugPrint("❌ Post not found (404)");
+          break;
+
+        case 408:
+          debugPrint("⏳ Request Timeout (408)");
+          break;
+
+        case 429:
+          debugPrint("🚫 Too Many Requests (429)");
+          break;
+
+        case 500:
+          debugPrint("💥 Internal Server Error (500)");
+          break;
+
+        default:
+          debugPrint("⚠ Unexpected Error: Status ${res.statusCode}");
       }
     } catch (e) {
-      debugPrint("Error fetching profile: $e");
+      debugPrint("🔥 Exception: $e");
     } finally {
       isLoading(false);
     }

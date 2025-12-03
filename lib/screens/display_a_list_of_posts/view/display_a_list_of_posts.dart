@@ -5,22 +5,11 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:visibility_detector/visibility_detector.dart';
 
-class DisplayAListOfPosts extends StatefulWidget {
-  const DisplayAListOfPosts({super.key});
+class DisplayAListOfPosts extends StatelessWidget {
+  DisplayAListOfPosts({super.key});
 
-  @override
-  State<DisplayAListOfPosts> createState() => _DisplayAListOfPostsState();
-}
-
-class _DisplayAListOfPostsState extends State<DisplayAListOfPosts> {
   final controllers = Get.put(display_a_list_of_post_constroller());
   final detailController = Get.put(NewDetailsScreenControllers());
-
-  @override
-  void initState() {
-    super.initState();
-    controllers.fetchProfile();
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -30,6 +19,7 @@ class _DisplayAListOfPostsState extends State<DisplayAListOfPosts> {
         if (controllers.isLoading.value) {
           return Center(child: CircularProgressIndicator());
         }
+
         return ListView.builder(
           itemCount: controllers.items.length,
           itemBuilder: (context, index) {
@@ -39,10 +29,8 @@ class _DisplayAListOfPostsState extends State<DisplayAListOfPosts> {
               key: Key('post-${item.id}'),
               onVisibilityChanged: (visibility) {
                 if (visibility.visibleFraction > 0.5) {
-                  // Item is visible on screen
                   controllers.resumeTimer(index);
                 } else {
-                  // Item is not visible on screen
                   controllers.pauseTimer(index);
                 }
               },
@@ -68,7 +56,6 @@ class _DisplayAListOfPostsState extends State<DisplayAListOfPosts> {
                     controllers.markAsRead(index);
                     detailController.fetchProfile(item.id);
                     Get.to(NewDetailScreen(id: item.id))?.then((_) {
-                      // Resume timer when returning from detail screen
                       controllers.resumeTimer(index);
                     });
                     debugPrint("USER ID >>>> ${item.id}");
@@ -79,12 +66,6 @@ class _DisplayAListOfPostsState extends State<DisplayAListOfPosts> {
           },
         );
       }),
-      // body: Center(child: Text("data")),
     );
-  }
-
-  @override
-  void dispose() {
-    super.dispose();
   }
 }
